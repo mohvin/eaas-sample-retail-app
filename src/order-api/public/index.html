@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Primark Retail Portal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <h1 class="header-title">Primark Retail Portal</h1>
+      <span class="env-badge" id="envBadge">Loading...</span>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <button class="nav-tab active" data-tab="dashboard">Dashboard</button>
+    <button class="nav-tab" data-tab="orders">Orders</button>
+    <button class="nav-tab" data-tab="inventory">Inventory</button>
+    <button class="nav-tab" data-tab="lowstock">Low Stock Alerts</button>
+  </nav>
+
+  <main class="main">
+    <!-- Dashboard Tab -->
+    <section class="tab-content active" id="tab-dashboard">
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-value" id="metricTotalOrders">--</div>
+          <div class="metric-label">Total Orders</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="metricRevenue">--</div>
+          <div class="metric-label">Revenue</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="metricAvgOrder">--</div>
+          <div class="metric-label">Avg Order Value</div>
+        </div>
+        <div class="metric-card metric-card-alert">
+          <div class="metric-value" id="metricLowStock">--</div>
+          <div class="metric-label">Low Stock Items</div>
+        </div>
+      </div>
+      <div class="section">
+        <h2>Recent Orders</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order ID</th><th>Customer</th><th>Store</th><th>Total</th><th>Status</th><th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="recentOrdersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Orders Tab -->
+    <section class="tab-content" id="tab-orders">
+      <div class="tab-actions">
+        <select id="orderStatusFilter" class="filter-select">
+          <option value="">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="processing">Processing</option>
+          <option value="shipped">Shipped</option>
+          <option value="fulfilled">Fulfilled</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <button class="btn btn-primary" id="newOrderBtn">+ New Order</button>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Order ID</th><th>Customer</th><th>Store</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+    </section>
+
+    <!-- Inventory Tab -->
+    <section class="tab-content" id="tab-inventory">
+      <div class="tab-header">
+        <input type="text" id="inventorySearch" class="search-input" placeholder="Search by product name or SKU...">
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>SKU</th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Reorder Level</th><th>Warehouse</th><th>Last Restocked</th>
+          </tr>
+        </thead>
+        <tbody id="inventoryBody"></tbody>
+      </table>
+    </section>
+
+    <!-- Low Stock Tab -->
+    <section class="tab-content" id="tab-lowstock">
+      <div class="section">
+        <h2>Items Below Reorder Level</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>SKU</th><th>Product</th><th>Category</th><th>Stock</th><th>Reorder Level</th><th>Warehouse</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="lowStockBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- New Order Dialog -->
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Create New Order</h2>
+        <button class="modal-close" id="closeModal">&times;</button>
+      </div>
+      <form id="orderForm">
+        <div class="form-group">
+          <label for="customerName">Customer Name *</label>
+          <input type="text" id="customerName" required>
+        </div>
+        <div class="form-group">
+          <label for="customerEmail">Customer Email</label>
+          <input type="email" id="customerEmail">
+        </div>
+        <div class="form-group">
+          <label for="orderStore">Store *</label>
+          <select id="orderStore" required>
+            <option value="">Select store...</option>
+            <option value="Primark Birmingham">Primark Birmingham</option>
+            <option value="Primark London Oxford St">Primark London Oxford St</option>
+            <option value="Primark Manchester">Primark Manchester</option>
+            <option value="Primark Dublin">Primark Dublin</option>
+            <option value="Primark Leeds">Primark Leeds</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Items *</label>
+          <div id="orderItems">
+            <div class="order-item-row">
+              <select class="item-sku" required><option value="">Select product...</option></select>
+              <input type="number" class="item-qty" min="1" value="1" required>
+              <button type="button" class="btn btn-sm btn-danger remove-item">Remove</button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm" id="addItemBtn">+ Add Item</button>
+        </div>
+        <div class="form-group">
+          <label for="orderNotes">Notes</label>
+          <textarea id="orderNotes" rows="2"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn" id="cancelOrder">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Order Detail Dialog -->
+  <div class="modal-overlay" id="orderDetailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="orderDetailTitle">Order Details</h2>
+        <button class="modal-close" id="closeDetailModal">&times;</button>
+      </div>
+      <div id="orderDetailContent"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span id="footerInfo">Loading environment info...</span>
+    <span>Version: 1.0.0</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

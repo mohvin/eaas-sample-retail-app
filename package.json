@@ -1,0 +1,36 @@
+{
+  "name": "eaas-sample-retail-app",
+  "version": "1.0.0",
+  "description": "Sample Primark Retail Application — deployed by EaaS Platform",
+  "scripts": {
+    "build": "tsc",
+    "start:order": "tsx src/order-api/server.ts",
+    "start:inventory": "tsx src/inventory-api/server.ts",
+    "start": "concurrently \"npm run start:order\" \"npm run start:inventory\"",
+    "migrate": "tsx src/scripts/migrate.ts",
+    "seed": "tsx src/scripts/seed.ts",
+    "test": "npx playwright test",
+    "test:api": "npx playwright test tests/api.spec.ts",
+    "test:ui": "npx playwright test tests/ui.spec.ts",
+    "test:flow": "npx playwright test tests/flow.spec.ts"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "cors": "^2.8.5",
+    "morgan": "^1.10.0",
+    "mssql": "^11.0.0",
+    "@azure/service-bus": "^7.9.0",
+    "applicationinsights": "^3.0.0",
+    "concurrently": "^9.0.0",
+    "tsx": "^4.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@types/express": "^5.0.0",
+    "@types/cors": "^2.8.17",
+    "@types/morgan": "^1.9.9",
+    "@types/mssql": "^9.1.5",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

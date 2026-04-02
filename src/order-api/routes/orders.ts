@@ -408,4 +408,27 @@ router.delete('/:id', async (req: Request, res: Response): Promise<void> => {
   }
 });
 
+// GET /api/orders/stats/top-products — returns top selling products
+router.get('/stats/top-products', async (_req: Request, res: Response): Promise<void> => {
+  try {
+    const pool = await getPool();
+    const result = await pool.request().query(`
+      SELECT TOP 5
+        oi.sku, oi.product_name,
+        SUM(oi.quantity) as total_sold,
+        SUM(oi.line_total) as total_revenue
+      FROM order_items oi
+      INNER JOIN orders o ON o.id = oi.order_id
+      WHERE o.status != 'cancelled'
+      GROUP BY oi.sku, oi.product_name
+      ORDER BY total_sold DESC
+    `);
+    res.json({ success: true, data: result.recordset });
+  } catch (err) {
+    const error = err as Error;
+    console.error('GET /api/orders/stats/top-products error:', error.message);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 export default router;
